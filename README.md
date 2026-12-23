@@ -94,8 +94,8 @@ Zippto_Night_Owl/
 ### 1. Clone the repository
 
 ```bash
-git clone <your-github-repository-url>
-cd Zippto_Night_Owl
+git clone https://github.com/AneeshVernekar/Zippto-Night-Owl.git
+cd Zippto-Night-Owl
 ```
 
 ### 2. Create a virtual environment
@@ -142,10 +142,14 @@ streamlit run dashboard/app.py
 
 ## Dataset
 
-Dataset: Zippto Night Owl Dataset v1.1  
-Challenge: India AI Open, Round 2 — Data Analyst (Build).
+**Dataset:** Zippto Night Owl Dataset v1.1  
+**Challenge:** India AI Open, Round 2 — Data Analyst (Build).
 
 The dataset contains approximately 340,000 raw order rows across 16 weeks, along with customer, store, rider, experiment assignment, and cost information.
+
+The original dataset and generated CSV outputs are not included in this GitHub repository. They must be obtained separately and placed in the corresponding `data/raw/` and `outputs/` directories before running the dashboard.
+
+Please follow the dataset access and usage conditions provided by the challenge organizers.
 
 ---
 
