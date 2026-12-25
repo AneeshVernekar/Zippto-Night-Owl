@@ -1,11 +1,15 @@
-
 from pathlib import Path
 import json
+import io
+import shutil
+import subprocess
+import sys
+import urllib.request
+import zipfile
 
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-
 
 # --------------------------------------------------
 # PAGE CONFIGURATION
@@ -21,6 +25,70 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUTS = ROOT / "outputs"
 RAW = ROOT / "data" / "raw"
 
+# --------------------------------------------------
+# AUTOMATIC DATA SETUP FOR STREAMLIT CLOUD
+# --------------------------------------------------
+
+DATASET_URL = (
+    "https://d2ufls9ug2ki79.cloudfront.net/"
+    "uploaded/1797833337810-zippto_night_owl_v1.1.zip"
+)
+
+
+def ensure_data_files():
+
+    required_files = [
+        "orders.csv",
+        "experiment_assignment.csv",
+        "stores.csv",
+        "cost_rider_by_hour.csv",
+        "cost_sheet.json"
+    ]
+
+    missing_files = [
+        name for name in required_files
+        if not (RAW / name).exists()
+    ]
+
+    if missing_files:
+
+        RAW.mkdir(parents=True, exist_ok=True)
+
+        with urllib.request.urlopen(
+            DATASET_URL, timeout=120
+        ) as response:
+
+            zip_data = response.read()
+
+        with zipfile.ZipFile(io.BytesIO(zip_data)) as archive:
+
+            available_files = set(archive.namelist())
+
+            for name in missing_files:
+
+                if name not in available_files:
+                    raise FileNotFoundError(
+                        f"Dataset file missing: {name}"
+                    )
+
+                with archive.open(name) as source:
+                    with open(RAW / name, "wb") as destination:
+                        shutil.copyfileobj(source, destination)
+
+    cleaned_file = OUTPUTS / "cleaned_orders.csv"
+
+    if not cleaned_file.exists():
+
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "notebooks" / "05_clean_data.py")
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True
+        )
 
 # --------------------------------------------------
 # LOAD DATA
@@ -29,6 +97,8 @@ RAW = ROOT / "data" / "raw"
 @st.cache_data
 def load_data():
 
+    ensure_data_files()
+    
     orders = pd.read_csv(OUTPUTS / "cleaned_orders.csv")
     assignments = pd.read_csv(RAW / "experiment_assignment.csv")
     stores = pd.read_csv(RAW / "stores.csv")
